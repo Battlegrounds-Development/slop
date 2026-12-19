@@ -42,7 +42,7 @@ public class slop extends JavaPlugin {
             this.abilitySidebarTask = null;
         }
         if (this.powerManager != null) {
-            this.powerManager.save();
+            this.powerManager.saveNow();
         }
         getLogger().info("slop disabled: powers saved.");
     }
