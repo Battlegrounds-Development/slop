@@ -1,6 +1,7 @@
 package me.remag501.listener;
 
 import me.remag501.power.PowerManager;
+import me.remag501.power.ability.AbilityItemBuilder;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,15 +32,13 @@ public class AbilityHotbarListener implements Listener {
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItemInMainHand();
 
-        // Identify hotbar ability items by custom model data range.
-        if (item.getItemMeta() == null || !item.getItemMeta().hasCustomModelData()) {
+        if (!AbilityItemBuilder.isAbilityItem(item)) {
             return;
         }
 
-        int customModelData = item.getItemMeta().getCustomModelData();
-        if (customModelData < 2000 || customModelData > 2008) {
-            return;
-        }
+        // Never use the item itself (eat the golden apple, throw the trident, ...), even when
+        // the ability is on cooldown. Before, the event was only cancelled on success.
+        event.setCancelled(true);
 
         int hotbarSlot = player.getInventory().getHeldItemSlot();
         PowerManager.AbilityTriggerResult result = powerManager.triggerBoundAbility(player, hotbarSlot);
@@ -49,7 +48,6 @@ public class AbilityHotbarListener implements Listener {
                 int cooldownTicks = Math.max(0, result.ability().getCooldownSeconds()) * 20;
                 player.setCooldown(item.getType(), cooldownTicks);
                 player.sendMessage(ChatColor.AQUA + result.ability().getDisplayName() + ChatColor.GREEN + " activated!");
-                event.setCancelled(true);
             }
             case COOLDOWN -> player.sendMessage(ChatColor.RED + "Cooldown: " + result.remainingSeconds() + "s");
             case NO_POWER -> {

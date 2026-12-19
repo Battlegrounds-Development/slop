@@ -4,6 +4,7 @@ import me.remag501.command.PowerCommand;
 import me.remag501.gui.PowerSelectionMenu;
 import me.remag501.listener.AbilityCooldownSidebarTask;
 import me.remag501.listener.AbilityHotbarListener;
+import me.remag501.listener.AbilityItemGuardListener;
 import me.remag501.listener.PowerListener;
 import me.remag501.power.PowerManager;
 import org.bukkit.scheduler.BukkitTask;
@@ -31,6 +32,7 @@ public class slop extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new PowerListener(this.powerManager, powerSelectionMenu), this);
         getServer().getPluginManager().registerEvents(new AbilityHotbarListener(this.powerManager), this);
+        getServer().getPluginManager().registerEvents(new AbilityItemGuardListener(), this);
         this.abilitySidebarTask = new AbilityCooldownSidebarTask(this.powerManager).runTaskTimer(this, 0L, 20L);
         getLogger().info("slop enabled: superpowers are ready. [Pipeline Test]");
     }

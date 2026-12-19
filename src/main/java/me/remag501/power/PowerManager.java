@@ -22,7 +22,6 @@ public class PowerManager {
     private static final String PLAYER_ROOT = "players";
     private static final int INFINITE_DURATION = Integer.MAX_VALUE;
     private static final int HOTBAR_SIZE = 9;
-    private static final int HOTBAR_MODEL_BASE = 2000;
 
     private final JavaPlugin plugin;
     private final Map<UUID, PowerType> powersByPlayer = new HashMap<>();
@@ -280,30 +279,34 @@ public class PowerManager {
         }
         abilityBindings.put(player.getUniqueId(), slotBindings);
 
-        // Remove stale plugin ability items from unused hotbar slots.
-        for (int i = slot; i < HOTBAR_SIZE; i++) {
-            ItemStack existing = player.getInventory().getItem(i);
-            if (isAbilityHotbarItem(existing)) {
-                player.getInventory().setItem(i, null);
-            }
-        }
+        // Remove stale ability items everywhere else in the inventory, not only the hotbar.
+        removeAbilityItems(player, slot);
     }
 
     private void clearAbilityItems(Player player) {
-        for (int i = 0; i < HOTBAR_SIZE; i++) {
-            ItemStack existing = player.getInventory().getItem(i);
-            if (isAbilityHotbarItem(existing)) {
+        removeAbilityItems(player, 0);
+    }
+
+    /**
+     * Removes ability items from every inventory slot from {@code firstSlot} on (storage
+     * contents and off hand). Before, only hotbar slots were checked, so an ability item moved
+     * into the main inventory survived {@code /power clear} and the next power choice handed
+     * out a fresh one.
+     */
+    private void removeAbilityItems(Player player, int firstSlot) {
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        for (int i = firstSlot; i < contents.length; i++) {
+            if (isAbilityHotbarItem(contents[i])) {
                 player.getInventory().setItem(i, null);
             }
+        }
+        if (isAbilityHotbarItem(player.getInventory().getItemInOffHand())) {
+            player.getInventory().setItemInOffHand(null);
         }
     }
 
     private boolean isAbilityHotbarItem(ItemStack item) {
-        if (item == null || item.getItemMeta() == null || !item.getItemMeta().hasCustomModelData()) {
-            return false;
-        }
-        int model = item.getItemMeta().getCustomModelData();
-        return model >= HOTBAR_MODEL_BASE && model < HOTBAR_MODEL_BASE + HOTBAR_SIZE;
+        return AbilityItemBuilder.isAbilityItem(item);
     }
 
     private PotionEffectType resolveEffectType(String effectKey) {
