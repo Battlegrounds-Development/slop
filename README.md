@@ -10,10 +10,10 @@ A Paper plugin for Minecraft 1.21.8 where players can select a passive superpowe
 
 ## Download
 
-**[⬇ Download the latest release](https://github.com/Battlegrounds-Development/slop/releases/latest)**: grab `slop-<version>.jar` from the release's Assets and drop it into `plugins/`.
+**[⬇ Download the latest release](https://github.com/Battlegrounds-Development/slop/releases/latest)**: grab `BGSSlop-<version>.jar` from the release's Assets and drop it into `plugins/`.
 
 - Every pull request's CI run also attaches a test jar; the link is in the PR's "BGS CI" comment.
-- Release jars carry build provenance. Verify with `gh attestation verify slop-<version>.jar -R Battlegrounds-Development/slop`.
+- Release jars carry build provenance. Verify with `gh attestation verify BGSSlop-<version>.jar -R Battlegrounds-Development/slop`.
 
 ## Features
 
