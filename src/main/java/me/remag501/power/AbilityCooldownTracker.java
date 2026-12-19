@@ -36,6 +36,26 @@ public class AbilityCooldownTracker {
     }
 
     /**
+     * Removes a player's cooldowns that have already expired, and the player entry if none
+     * are left.
+     */
+    public void pruneExpired(UUID playerId, long nowMillis) {
+        Map<String, Long> playerCooldowns = readyAtByPlayerAndAbility.get(playerId);
+        if (playerCooldowns == null) {
+            return;
+        }
+        playerCooldowns.values().removeIf(readyAt -> readyAt <= nowMillis);
+        if (playerCooldowns.isEmpty()) {
+            readyAtByPlayerAndAbility.remove(playerId);
+        }
+    }
+
+    /** Number of players with at least one tracked cooldown. */
+    int trackedPlayers() {
+        return readyAtByPlayerAndAbility.size();
+    }
+
+    /**
      * Clears all cooldowns for a player.
      */
     public void clear(UUID playerId) {

@@ -10,6 +10,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 
 import java.util.Optional;
@@ -27,6 +28,13 @@ public class PowerListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         powerManager.reapplyPower(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        // Bindings and cooldown maps were never cleaned, so they grew with every player
+        // who joined since the last restart.
+        powerManager.forgetSession(event.getPlayer().getUniqueId());
     }
 
     @EventHandler

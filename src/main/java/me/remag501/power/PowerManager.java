@@ -131,6 +131,15 @@ public class PowerManager {
         }
     }
 
+    /**
+     * Drops per-session state for a player who logged out: hotbar bindings (rebuilt on join)
+     * and expired cooldowns. Cooldowns still running are kept so relogging can't reset them.
+     */
+    public void forgetSession(UUID playerId) {
+        abilityBindings.remove(playerId);
+        cooldownTracker.pruneExpired(playerId, System.currentTimeMillis());
+    }
+
     public Optional<PowerType> getPower(UUID uuid) {
         return Optional.ofNullable(powersByPlayer.get(uuid));
     }

@@ -2,6 +2,7 @@ package me.remag501.power;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -60,5 +61,20 @@ class PowerManagerSaveTest {
         manager.saveNow();
 
         assertFalse(savedFile().contains("players." + player.getUniqueId()));
+    }
+
+    @Test
+    void forgetSessionDropsBindingsButKeepsRunningCooldowns() {
+        PlayerMock player = server.addPlayer();
+        PowerManager manager = new PowerManager(plugin);
+        manager.setPower(player, PowerType.SPEEDSTER);
+        manager.triggerBoundAbility(player, 0); // Dash, 8 s cooldown
+
+        manager.forgetSession(player.getUniqueId());
+
+        assertFalse(manager.hasBoundAbilities(player));
+        assertTrue(manager.getRemainingCooldownSeconds(player, PowerType.SPEEDSTER.getAbilities().get(0)) > 0,
+                "relogging must not reset a running cooldown");
+        manager.saveNow();
     }
 }
