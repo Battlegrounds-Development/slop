@@ -13,6 +13,7 @@ public class slop extends JavaPlugin {
 
     private PowerManager powerManager;
     private BukkitTask abilitySidebarTask;
+    private AbilityCooldownSidebarTask abilitySidebar;
 
     @Override
     public void onEnable() {
@@ -31,7 +32,8 @@ public class slop extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new PowerListener(this.powerManager, powerSelectionMenu), this);
         getServer().getPluginManager().registerEvents(new AbilityHotbarListener(this.powerManager), this);
-        this.abilitySidebarTask = new AbilityCooldownSidebarTask(this.powerManager).runTaskTimer(this, 0L, 20L);
+        this.abilitySidebar = new AbilityCooldownSidebarTask(this.powerManager);
+        this.abilitySidebarTask = this.abilitySidebar.runTaskTimer(this, 0L, 20L);
         getLogger().info("slop enabled: superpowers are ready. [Pipeline Test]");
     }
 
@@ -40,6 +42,10 @@ public class slop extends JavaPlugin {
         if (this.abilitySidebarTask != null) {
             this.abilitySidebarTask.cancel();
             this.abilitySidebarTask = null;
+        }
+        if (this.abilitySidebar != null) {
+            this.abilitySidebar.restoreScoreboards();
+            this.abilitySidebar = null;
         }
         if (this.powerManager != null) {
             this.powerManager.save();
