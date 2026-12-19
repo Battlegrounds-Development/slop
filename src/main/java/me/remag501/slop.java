@@ -9,7 +9,7 @@ import me.remag501.power.PowerManager;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class slop extends JavaPlugin {
+public class slop extends JavaPlugin {
 
     private PowerManager powerManager;
     private BukkitTask abilitySidebarTask;
