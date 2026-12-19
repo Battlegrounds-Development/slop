@@ -1,6 +1,7 @@
 package me.remag501.listener;
 
 import me.remag501.power.PowerManager;
+import me.remag501.power.ability.AbilityItemBuilder;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,13 +32,7 @@ public class AbilityHotbarListener implements Listener {
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItemInMainHand();
 
-        // Identify hotbar ability items by custom model data range.
-        if (item.getItemMeta() == null || !item.getItemMeta().hasCustomModelData()) {
-            return;
-        }
-
-        int customModelData = item.getItemMeta().getCustomModelData();
-        if (customModelData < 2000 || customModelData > 2008) {
+        if (!AbilityItemBuilder.isAbilityItem(item)) {
             return;
         }
 

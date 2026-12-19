@@ -22,7 +22,6 @@ public class PowerManager {
     private static final String PLAYER_ROOT = "players";
     private static final int INFINITE_DURATION = Integer.MAX_VALUE;
     private static final int HOTBAR_SIZE = 9;
-    private static final int HOTBAR_MODEL_BASE = 2000;
 
     private final JavaPlugin plugin;
     private final Map<UUID, PowerType> powersByPlayer = new HashMap<>();
@@ -299,11 +298,7 @@ public class PowerManager {
     }
 
     private boolean isAbilityHotbarItem(ItemStack item) {
-        if (item == null || item.getItemMeta() == null || !item.getItemMeta().hasCustomModelData()) {
-            return false;
-        }
-        int model = item.getItemMeta().getCustomModelData();
-        return model >= HOTBAR_MODEL_BASE && model < HOTBAR_MODEL_BASE + HOTBAR_SIZE;
+        return AbilityItemBuilder.isAbilityItem(item);
     }
 
     private PotionEffectType resolveEffectType(String effectKey) {
