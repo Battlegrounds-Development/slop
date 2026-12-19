@@ -13,5 +13,5 @@ permissions:
 
 jobs:
   ci:
-    uses: Battlegrounds-Development/build-logic/.github/workflows/ci.yml@v2
+    uses: Battlegrounds-Development/build-logic/.github/workflows/ci.yml@fix/sonar-preflight-hints
     secrets: inherit
