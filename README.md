@@ -1,7 +1,7 @@
 # slop - Superpowers Plugin
 
 [![CI](https://github.com/Battlegrounds-Development/slop/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Battlegrounds-Development/slop/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/Battlegrounds-Development/slop?sort=semver&display_name=tag)](https://github.com/Battlegrounds-Development/slop/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/Battlegrounds-Development/slop?display_name=tag)](https://github.com/Battlegrounds-Development/slop/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Battlegrounds-Development/slop/total)](https://github.com/Battlegrounds-Development/slop/releases)
 ![Paper](https://img.shields.io/badge/Paper-1.21.8-blue)
 ![Java](https://img.shields.io/badge/Java-21-orange)
