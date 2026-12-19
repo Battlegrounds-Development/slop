@@ -9,6 +9,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -16,6 +23,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 
 public class PowerManager {
 
@@ -28,6 +39,9 @@ public class PowerManager {
     private final Map<UUID, PowerType> powersByPlayer = new HashMap<>();
     private final Map<UUID, Map<Integer, Ability>> abilityBindings = new HashMap<>(); // playerId -> (hotbarSlot -> ability)
     private final AbilityCooldownTracker cooldownTracker = new AbilityCooldownTracker();
+
+    /** One writer thread, so saves land on disk in the order they were made. */
+    private ExecutorService saveExecutor;
 
     public PowerManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -50,12 +64,80 @@ public class PowerManager {
         }
     }
 
+    /**
+     * Saves player powers without blocking the main thread. The config is serialised here (on
+     * the main thread, so it is a consistent snapshot) and the file is written on a background
+     * thread. Before, every power pick or clear did a synchronous file write on the main thread.
+     */
     public void save() {
+        String yaml = snapshot();
+        File file = configFile();
+        executor().execute(() -> write(file, yaml));
+    }
+
+    /** Waits for pending background saves, then saves synchronously. Call from onDisable. */
+    public void saveNow() {
+        if (saveExecutor != null) {
+            saveExecutor.shutdown();
+            try {
+                if (!saveExecutor.awaitTermination(10, TimeUnit.SECONDS)) {
+                    plugin.getLogger().warning("Timed out waiting for pending power saves.");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            saveExecutor = null;
+        }
+        write(configFile(), snapshot());
+    }
+
+    private String snapshot() {
         plugin.getConfig().set(PLAYER_ROOT, null);
         for (Map.Entry<UUID, PowerType> entry : powersByPlayer.entrySet()) {
             plugin.getConfig().set(PLAYER_ROOT + "." + entry.getKey(), entry.getValue().name());
         }
-        plugin.saveConfig();
+        return plugin.getConfig().saveToString();
+    }
+
+    private File configFile() {
+        return new File(plugin.getDataFolder(), "config.yml");
+    }
+
+    private ExecutorService executor() {
+        if (saveExecutor == null || saveExecutor.isShutdown()) {
+            saveExecutor = Executors.newSingleThreadExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "slop-power-save");
+                thread.setDaemon(true);
+                return thread;
+            });
+        }
+        return saveExecutor;
+    }
+
+    /** Writes to a temp file and moves it into place, so a crash mid-write can't truncate the config. */
+    private void write(File file, String yaml) {
+        try {
+            Path target = file.toPath();
+            Files.createDirectories(target.getParent());
+            Path temp = target.resolveSibling(file.getName() + ".tmp");
+            Files.writeString(temp, yaml, StandardCharsets.UTF_8);
+            try {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.SEVERE, "Could not save player powers to " + file, e);
+        }
+    }
+
+    /**
+     * Drops per-session state for a player who logged out: hotbar bindings (rebuilt on join)
+     * and expired cooldowns. Cooldowns still running are kept so relogging can't reset them.
+     */
+    public void forgetSession(UUID playerId) {
+        abilityBindings.remove(playerId);
+        cooldownTracker.pruneExpired(playerId, System.currentTimeMillis());
     }
 
     public Optional<PowerType> getPower(UUID uuid) {
