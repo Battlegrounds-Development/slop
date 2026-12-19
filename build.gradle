@@ -1,22 +1,24 @@
 plugins {
     id "java"
-    id "maven-publish"
     id "jacoco"
+    id "checkstyle"
 }
 
 group = "me.remag501"
-version = "1.0-SNAPSHOT"
+// version lives in gradle.properties; tag releases override it with -Pversion=X.Y.Z
 
 repositories {
     mavenCentral()
     maven { url = uri("https://repo.papermc.io/repository/maven-public/") }
-    maven { url = uri("https://oss.sonatype.org/content/groups/public/") }
 }
 
 dependencies {
     compileOnly "io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT"
     testImplementation "io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT"
-    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+    testImplementation platform("org.junit:junit-bom:5.14.5")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    // Gradle 9 no longer supplies the JUnit Platform launcher implicitly.
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
 java {
@@ -30,12 +32,25 @@ tasks.withType(JavaCompile).configureEach {
     options.release.set(21)
 }
 
+processResources {
+    inputs.property("version", project.version)
+    filesMatching("plugin.yml") {
+        expand(version: project.version)
+    }
+}
+
+checkstyle {
+    toolVersion = "10.21.4"
+    configFile = file("config/checkstyle/checkstyle.xml")
+}
+
 test {
     useJUnitPlatform()
     finalizedBy jacocoTestReport
 }
 
 jacocoTestReport {
+    dependsOn test
     reports {
         xml.required = true
         html.required = true

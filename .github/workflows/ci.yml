@@ -1,0 +1,15 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  ci:
+    uses: Battlegrounds-Development/build-logic/.github/workflows/ci.yml@v1
+    secrets: inherit

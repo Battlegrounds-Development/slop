@@ -1,0 +1,14 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    uses: Battlegrounds-Development/build-logic/.github/workflows/release.yml@v1
+    secrets: inherit
