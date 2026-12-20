@@ -2,6 +2,7 @@ name: slop
 version: '${version}'
 main: me.remag501.slop
 api-version: '1.21'
+website: https://github.com/Battlegrounds-Development/slop
 
 commands:
   power:
